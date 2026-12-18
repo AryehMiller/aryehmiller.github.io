@@ -1,6 +1,21 @@
-<div class="repo p-2 text-center">
-  <a href="https://github.com/{{ include.username }}">
-    <img class="repo-img-light w-100" alt="{{ include.username }}" src="https://github-readme-stats.vercel.app/api/?username={{ include.username }}&theme={{ site.repo_theme_light }}&show_icons=true">
-    <img class="repo-img-dark w-100" alt="{{ include.username }}" src="https://github-readme-stats.vercel.app/api/?username={{ include.username }}&theme={{ site.repo_theme_dark }}&show_icons=true">
+<div class="repo-user-card" data-github-user="{{ include.username }}">
+  <a class="repo-card-link" href="https://github.com/{{ include.username }}" target="_blank" rel="noopener noreferrer">
+    <div class="repo-user-header">
+      <div class="repo-user-avatar-wrap">
+        <i class="fab fa-github repo-user-fallback-icon" aria-hidden="true"></i>
+        <img class="repo-user-avatar" alt="{{ include.username }}" hidden>
+      </div>
+      <div class="repo-user-info">
+        <div class="repo-user-name" data-user-field="name">{{ include.username }}</div>
+        <div class="repo-user-handle">@{{ include.username }}</div>
+        <p class="repo-user-bio" data-user-field="bio" hidden></p>
+      </div>
+      <span class="repo-external-icon" aria-hidden="true"><i class="fas fa-external-link-alt"></i></span>
+    </div>
+    <div class="repo-user-stats" data-user-field="stats" hidden>
+      <span class="repo-stat"><i class="fas fa-book" aria-hidden="true"></i> <span data-user-field="repos">0</span> repositories</span>
+      <span class="repo-stat"><i class="fas fa-users" aria-hidden="true"></i> <span data-user-field="followers">0</span> followers</span>
+      <span class="repo-stat"><i class="fas fa-user-friends" aria-hidden="true"></i> <span data-user-field="following">0</span> following</span>
+    </div>
   </a>
 </div>
