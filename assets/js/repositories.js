@@ -105,9 +105,9 @@
   }
 
   function sortRepoGrids() {
-    var grids = Array.prototype.slice.call(document.querySelectorAll('.repositories-grid'));
-    grids.forEach(function (grid) {
-      var cards = Array.prototype.slice.call(grid.querySelectorAll('[data-github-repo]'));
+    var containers = Array.prototype.slice.call(document.querySelectorAll('.repositories-list, .repositories-grid'));
+    containers.forEach(function (container) {
+      var cards = Array.prototype.slice.call(container.querySelectorAll('[data-github-repo]'));
       var hasAnyTimestamp = cards.some(function (c) {
         return c.hasAttribute('data-repo-pushed');
       });
@@ -124,7 +124,7 @@
           return a.idx - b.idx;
         })
         .forEach(function (entry) {
-          grid.appendChild(entry.card);
+          container.appendChild(entry.card);
         });
     });
   }

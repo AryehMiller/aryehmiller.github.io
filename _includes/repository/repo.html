@@ -5,27 +5,23 @@
   {% assign display_name = include.repository %}
 {% endif %}
 
-<div class="repo-card" data-github-repo="{{ include.repository }}">
-  <a class="repo-card-link" href="https://github.com/{{ include.repository }}" target="_blank" rel="noopener noreferrer">
-    <div class="repo-card-header">
-      <span class="repo-card-title">
-        <i class="fas fa-book repo-icon" aria-hidden="true"></i>
-        <span>{{ display_name }}</span>
-      </span>
-      <span class="repo-external-icon" aria-hidden="true"><i class="fas fa-external-link-alt"></i></span>
-    </div>
-    <p class="repo-card-description" data-repo-field="description">View repository on GitHub</p>
-    <div class="repo-card-meta" data-repo-field="meta" hidden>
-      <span class="repo-lang" data-repo-field="language-wrap" hidden>
-        <span class="repo-lang-dot" data-repo-field="language-dot"></span>
-        <span data-repo-field="language"></span>
-      </span>
-      <span class="repo-stat" data-repo-field="stars-wrap">
-        <i class="fas fa-star" aria-hidden="true"></i> <span data-repo-field="stars">0</span>
-      </span>
-      <span class="repo-stat" data-repo-field="forks-wrap">
-        <i class="fas fa-code-branch" aria-hidden="true"></i> <span data-repo-field="forks">0</span>
-      </span>
-    </div>
+<div class="repo-item" data-github-repo="{{ include.repository }}">
+  <a class="repo-item-title" href="https://github.com/{{ include.repository }}" target="_blank" rel="noopener noreferrer">
+    <i class="fas fa-book repo-icon" aria-hidden="true"></i>
+    <span>{{ display_name }}</span>
+    <i class="fas fa-external-link-alt repo-external-icon" aria-hidden="true"></i>
   </a>
+  <p class="repo-item-description" data-repo-field="description">View repository on GitHub</p>
+  <div class="repo-item-meta" data-repo-field="meta" hidden>
+    <span class="repo-lang" data-repo-field="language-wrap" hidden>
+      <span class="repo-lang-dot" data-repo-field="language-dot"></span>
+      <span data-repo-field="language"></span>
+    </span>
+    <span class="repo-stat" data-repo-field="stars-wrap">
+      <i class="fas fa-star" aria-hidden="true"></i> <span data-repo-field="stars">0</span>
+    </span>
+    <span class="repo-stat" data-repo-field="forks-wrap">
+      <i class="fas fa-code-branch" aria-hidden="true"></i> <span data-repo-field="forks">0</span>
+    </span>
+  </div>
 </div>
