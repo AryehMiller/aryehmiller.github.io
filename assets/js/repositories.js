@@ -1,6 +1,8 @@
 (function () {
-  var CACHE_PREFIX = 'gh_cards_v1:';
+  var CACHE_PREFIX = 'gh_cards_v3:';
   var CACHE_TTL_MS = 15 * 60 * 1000;
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
   var LANGUAGE_COLORS = {
     Python: '#3572A5',
@@ -46,13 +48,14 @@
     }
   }
 
-  function fetchJSON(url, cacheKey) {
+  function fetchJSON(url, cacheKey, headers) {
     var cached = readCache(cacheKey);
     if (cached) return Promise.resolve(cached);
 
-    return fetch(url, { headers: { Accept: 'application/vnd.github+json' } })
+    var opts = headers ? { headers: headers } : {};
+    return fetch(url, opts)
       .then(function (res) {
-        if (!res.ok) throw new Error('GitHub API status ' + res.status);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.json();
       })
       .then(function (data) {
@@ -61,51 +64,13 @@
       });
   }
 
-  function populateUserCard(card, user) {
-    if (!user) return;
-
-    var nameEl = card.querySelector('[data-user-field="name"]');
-    if (nameEl && user.name) {
-      nameEl.textContent = user.name;
-    }
-
-    var bioEl = card.querySelector('[data-user-field="bio"]');
-    if (bioEl && user.bio) {
-      bioEl.textContent = user.bio;
-      bioEl.hidden = false;
-    }
-
-    var avatarEl = card.querySelector('.repo-user-avatar');
-    var fallbackIcon = card.querySelector('.repo-user-fallback-icon');
-    if (avatarEl && user.avatar_url) {
-      avatarEl.src = user.avatar_url;
-      avatarEl.onload = function () {
-        avatarEl.hidden = false;
-        if (fallbackIcon) fallbackIcon.hidden = true;
-      };
-    }
-
-    var statsEl = card.querySelector('[data-user-field="stats"]');
-    var reposEl = card.querySelector('[data-user-field="repos"]');
-    var followersEl = card.querySelector('[data-user-field="followers"]');
-    var followingEl = card.querySelector('[data-user-field="following"]');
-
-    if (reposEl && typeof user.public_repos === 'number') {
-      reposEl.textContent = String(user.public_repos);
-    }
-    if (followersEl && typeof user.followers === 'number') {
-      followersEl.textContent = String(user.followers);
-    }
-    if (followingEl && typeof user.following === 'number') {
-      followingEl.textContent = String(user.following);
-    }
-    if (statsEl) {
-      statsEl.hidden = false;
-    }
-  }
-
   function populateRepoCard(card, repo) {
     if (!repo) return;
+
+    var ts = Date.parse(repo.pushed_at || repo.updated_at || '');
+    if (!isNaN(ts)) {
+      card.setAttribute('data-repo-pushed', String(ts));
+    }
 
     var descEl = card.querySelector('[data-repo-field="description"]');
     if (descEl && repo.description) {
@@ -139,31 +104,181 @@
     }
   }
 
-  function initRepositories() {
-    var userCards = Array.prototype.slice.call(document.querySelectorAll('[data-github-user]'));
-    var repoCards = Array.prototype.slice.call(document.querySelectorAll('[data-github-repo]'));
+  function sortRepoGrids() {
+    var grids = Array.prototype.slice.call(document.querySelectorAll('.repositories-grid'));
+    grids.forEach(function (grid) {
+      var cards = Array.prototype.slice.call(grid.querySelectorAll('[data-github-repo]'));
+      var hasAnyTimestamp = cards.some(function (c) {
+        return c.hasAttribute('data-repo-pushed');
+      });
+      if (!hasAnyTimestamp) return;
 
-    if (!userCards.length && !repoCards.length) return;
+      cards
+        .map(function (card, idx) {
+          var raw = card.getAttribute('data-repo-pushed');
+          var ts = raw ? Number(raw) : -1;
+          return { card: card, ts: isNaN(ts) ? -1 : ts, idx: idx };
+        })
+        .sort(function (a, b) {
+          if (b.ts !== a.ts) return b.ts - a.ts;
+          return a.idx - b.idx;
+        })
+        .forEach(function (entry) {
+          grid.appendChild(entry.card);
+        });
+    });
+  }
 
-    var reposByFullName = {};
-    var userRepoPromises = [];
+  function formatDateLabel(dateStr) {
+    var parts = dateStr.split('-');
+    if (parts.length !== 3) return dateStr;
+    var month = MONTHS[parseInt(parts[1], 10) - 1] || parts[1];
+    var day = parseInt(parts[2], 10);
+    return month + ' ' + day + ', ' + parts[0];
+  }
 
-    userCards.forEach(function (card) {
-      var username = card.getAttribute('data-github-user');
+  function renderActivityGraph(container, username, data) {
+    var graphEl = container.querySelector('[data-activity-field="graph"]');
+    var footerEl = container.querySelector('[data-activity-field="footer"]');
+    var totalEl = container.querySelector('[data-activity-field="total"]');
+    if (!graphEl || !data || !Array.isArray(data.contributions) || !data.contributions.length) {
+      renderActivityFallback(container, username);
+      return;
+    }
+
+    var contributions = data.contributions;
+    var firstParts = contributions[0].date.split('-');
+    var firstDate = new Date(Date.UTC(+firstParts[0], +firstParts[1] - 1, +firstParts[2]));
+    var firstDow = firstDate.getUTCDay();
+
+    var cell = 11;
+    var gap = 3;
+    var step = cell + gap;
+    var topPad = 16;
+    var numCols = Math.ceil((firstDow + contributions.length) / 7);
+    var width = numCols * step - gap;
+    var height = topPad + 7 * step - gap;
+
+    var svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+    svg.setAttribute('class', 'github-activity-svg');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', 'GitHub contribution activity');
+
+    var totalCount = 0;
+    var lastMonthLabelCol = -4;
+
+    contributions.forEach(function (item, idx) {
+      var pos = firstDow + idx;
+      var col = Math.floor(pos / 7);
+      var row = pos % 7;
+
+      var count = typeof item.count === 'number' ? item.count : 0;
+      totalCount += count;
+
+      var level = typeof item.level === 'number' ? Math.max(0, Math.min(4, item.level)) : 0;
+
+      var p = item.date.split('-');
+      var dayOfMonth = parseInt(p[2], 10);
+      var monthIdx = parseInt(p[1], 10) - 1;
+      if ((dayOfMonth === 1 || (idx === 0 && dayOfMonth <= 7)) && col - lastMonthLabelCol >= 3) {
+        var label = document.createElementNS(SVG_NS, 'text');
+        label.setAttribute('x', String(col * step));
+        label.setAttribute('y', '10');
+        label.setAttribute('class', 'gh-month-label');
+        label.textContent = MONTHS[monthIdx] || '';
+        svg.appendChild(label);
+        lastMonthLabelCol = col;
+      }
+
+      var rect = document.createElementNS(SVG_NS, 'rect');
+      rect.setAttribute('x', String(col * step));
+      rect.setAttribute('y', String(topPad + row * step));
+      rect.setAttribute('width', String(cell));
+      rect.setAttribute('height', String(cell));
+      rect.setAttribute('rx', '2');
+      rect.setAttribute('ry', '2');
+      rect.setAttribute('class', 'gh-day gh-level-' + level);
+
+      var title = document.createElementNS(SVG_NS, 'title');
+      var noun = count === 1 ? 'contribution' : 'contributions';
+      title.textContent = (count === 0 ? 'No' : String(count)) + ' ' + noun + ' on ' + formatDateLabel(item.date);
+      rect.appendChild(title);
+
+      svg.appendChild(rect);
+    });
+
+    graphEl.textContent = '';
+    graphEl.appendChild(svg);
+
+    if (totalEl) {
+      totalEl.textContent = totalCount.toLocaleString() + ' contributions in the last year';
+    }
+    if (footerEl) {
+      footerEl.hidden = false;
+    }
+  }
+
+  function renderActivityFallback(container, username) {
+    var graphEl = container.querySelector('[data-activity-field="graph"]');
+    if (!graphEl) return;
+    var img = document.createElement('img');
+    img.src = 'https://ghchart.rshah.org/' + encodeURIComponent(username);
+    img.alt = username + ' GitHub contribution activity';
+    img.className = 'github-activity-fallback';
+    graphEl.textContent = '';
+    graphEl.appendChild(img);
+  }
+
+  function initActivity() {
+    var activityCards = Array.prototype.slice.call(document.querySelectorAll('[data-github-activity]'));
+    activityCards.forEach(function (container) {
+      var username = container.getAttribute('data-github-activity');
       if (!username) return;
 
       fetchJSON(
-        'https://api.github.com/users/' + encodeURIComponent(username),
-        'user:' + username.toLowerCase()
+        'https://github-contributions-api.jogruber.de/v4/' + encodeURIComponent(username) + '?y=last',
+        'activity:' + username.toLowerCase()
       )
-        .then(function (user) {
-          populateUserCard(card, user);
+        .then(function (data) {
+          renderActivityGraph(container, username, data);
         })
-        .catch(function () {});
+        .catch(function () {
+          renderActivityFallback(container, username);
+        });
+    });
+  }
 
+  function initRepositories() {
+    initActivity();
+
+    var repoCards = Array.prototype.slice.call(document.querySelectorAll('[data-github-repo]'));
+    if (!repoCards.length) return;
+
+    var ghHeaders = { Accept: 'application/vnd.github+json' };
+    var ownerCounts = {};
+
+    repoCards.forEach(function (card) {
+      var fullName = card.getAttribute('data-github-repo');
+      if (!fullName) return;
+      var owner = fullName.split('/')[0];
+      if (owner) {
+        var key = owner.toLowerCase();
+        ownerCounts[key] = ownerCounts[key] || { owner: owner, count: 0 };
+        ownerCounts[key].count += 1;
+      }
+    });
+
+    var reposByFullName = {};
+    var batchPromises = [];
+
+    Object.keys(ownerCounts).forEach(function (key) {
+      if (ownerCounts[key].count < 2) return;
+      var owner = ownerCounts[key].owner;
       var p = fetchJSON(
-        'https://api.github.com/users/' + encodeURIComponent(username) + '/repos?per_page=100',
-        'user_repos:' + username.toLowerCase()
+        'https://api.github.com/users/' + encodeURIComponent(owner) + '/repos?per_page=100',
+        'user_repos:' + key,
+        ghHeaders
       )
         .then(function (repos) {
           if (Array.isArray(repos)) {
@@ -175,11 +290,12 @@
           }
         })
         .catch(function () {});
-
-      userRepoPromises.push(p);
+      batchPromises.push(p);
     });
 
-    Promise.all(userRepoPromises).then(function () {
+    Promise.all(batchPromises).then(function () {
+      var individualPromises = [];
+
       repoCards.forEach(function (card) {
         var fullName = card.getAttribute('data-github-repo');
         if (!fullName) return;
@@ -193,15 +309,19 @@
         var parts = fullName.split('/');
         if (parts.length !== 2) return;
 
-        fetchJSON(
+        var p = fetchJSON(
           'https://api.github.com/repos/' + encodeURIComponent(parts[0]) + '/' + encodeURIComponent(parts[1]),
-          'repo:' + key
+          'repo:' + key,
+          ghHeaders
         )
           .then(function (repo) {
             populateRepoCard(card, repo);
           })
           .catch(function () {});
+        individualPromises.push(p);
       });
+
+      Promise.all(individualPromises).then(sortRepoGrids);
     });
   }
 

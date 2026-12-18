@@ -7,17 +7,10 @@ nav: true
 nav_order: 3
 ---
 
-## My Profile
-
 {% if site.data.repositories.github_users %}
-<div class="repositories-profile">
-  {% for user in site.data.repositories.github_users %}
-    {% include repository/repo_user.html username=user %}
-  {% endfor %}
-</div>
+  {% assign primary_user = site.data.repositories.github_users | first %}
+  {% include repository/repo_activity.html username=primary_user %}
 {% endif %}
-
-## Research Code
 
 {% if site.data.repositories.github_repos %}
 <div class="repositories-grid">
