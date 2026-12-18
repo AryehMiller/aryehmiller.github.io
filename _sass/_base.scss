@@ -853,91 +853,109 @@ html.transition *:after {
   }
 }
 
-// Thoughts (Filterable Blog Feed)
+// Thoughts (Minimalist Editorial Feed)
+
+.thoughts-header {
+  margin-bottom: 1.75rem;
+
+  .post-description {
+    margin-bottom: 0;
+    opacity: 0.75;
+  }
+}
 
 .thoughts-toolbar {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 0.75rem 1rem;
-  margin: 0 0 1.25rem;
+  gap: 0.75rem 1.5rem;
+  border-bottom: 1px solid var(--global-divider-color);
 }
 
 .thoughts-filters {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.45rem;
+  gap: 1.35rem;
 }
 
 .thought-pill {
   appearance: none;
-  background-color: transparent;
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid transparent;
+  padding: 0.3rem 0 0.6rem;
+  margin-bottom: -1px;
+  font-size: 0.88rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
   color: var(--global-text-color-light);
-  border: 1px solid var(--global-divider-color);
-  border-radius: 999px;
-  padding: 0.25rem 0.85rem;
-  font-size: 0.84rem;
-  line-height: 1.4;
+  opacity: 0.72;
   cursor: pointer;
-  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+  transition: color 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
 
   &:hover {
-    border-color: var(--global-theme-color);
-    color: var(--global-theme-color);
+    color: var(--global-text-color);
+    opacity: 1;
+  }
+
+  &:focus {
+    outline: none;
   }
 
   &.active {
-    background-color: var(--global-theme-color);
-    border-color: var(--global-theme-color);
-    color: #ffffff;
+    color: var(--global-text-color);
+    font-weight: 500;
+    opacity: 1;
+    border-bottom-color: var(--global-theme-color);
   }
 }
 
 .thoughts-search-wrap {
   position: relative;
-  flex: 0 1 220px;
-  min-width: 160px;
+  flex: 0 1 180px;
+  min-width: 140px;
+  padding-bottom: 0.45rem;
 
   .thoughts-search-icon {
     position: absolute;
-    left: 0.7rem;
-    top: 50%;
+    left: 0;
+    top: 42%;
     transform: translateY(-50%);
-    font-size: 0.78rem;
+    font-size: 0.75rem;
     color: var(--global-text-color-light);
-    opacity: 0.7;
+    opacity: 0.55;
     pointer-events: none;
   }
 
   .thoughts-search {
     width: 100%;
-    padding: 0.3rem 0.75rem 0.3rem 2rem;
+    padding: 0.2rem 0 0.25rem 1.35rem;
     font-size: 0.85rem;
     color: var(--global-text-color);
-    background-color: var(--global-card-bg-color);
-    border: 1px solid var(--global-divider-color);
-    border-radius: 999px;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid transparent;
     outline: none;
     transition: border-color 0.15s ease;
 
     &::placeholder {
       color: var(--global-text-color-light);
-      opacity: 0.75;
+      opacity: 0.55;
+      letter-spacing: 0.02em;
     }
 
     &:focus {
-      border-color: var(--global-theme-color);
+      border-bottom-color: var(--global-theme-color);
     }
   }
 }
 
 .thought-list {
   list-style: none;
-  margin: 0 0 2.5rem;
+  margin: 0 0 3rem;
   padding: 0;
-  border-top: 1px solid var(--global-divider-color);
 
   [hidden] {
     display: none !important;
@@ -946,10 +964,10 @@ html.transition *:after {
 
 .thought-item {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 1.25rem;
-  padding: 1.35rem 0;
+  gap: 2rem;
+  padding: 1.85rem 0;
   border-bottom: 1px solid var(--global-divider-color);
 
   .thought-content {
@@ -957,15 +975,50 @@ html.transition *:after {
     flex: 1 1 auto;
   }
 
+  .thought-eyebrow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 0.45rem;
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--global-text-color-light);
+    opacity: 0.75;
+
+    time,
+    span {
+      color: inherit;
+    }
+
+    .thought-category {
+      color: var(--global-theme-color);
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+
+    .thought-sep {
+      opacity: 0.5;
+    }
+  }
+
   .thought-title {
-    margin: 0 0 0.35rem;
-    font-size: 1.2rem;
-    font-weight: 600;
+    margin: 0 0 0.45rem;
+    font-family: 'Roboto Slab', Georgia, serif;
+    font-size: 1.32rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
     line-height: 1.35;
 
     a {
       color: var(--global-text-color);
       text-decoration: none;
+      transition: color 0.15s ease;
 
       &:hover {
         color: var(--global-theme-color);
@@ -975,36 +1028,30 @@ html.transition *:after {
   }
 
   .thought-description {
-    margin: 0 0 0.55rem;
+    margin: 0;
     font-size: 0.95rem;
-    line-height: 1.5;
+    font-weight: 300;
+    line-height: 1.6;
     color: var(--global-text-color);
-    opacity: 0.88;
+    opacity: 0.82;
   }
 
-  .thought-meta {
+  .thought-tags {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 0.4rem 0.55rem;
-    font-size: 0.82rem;
-    color: var(--global-text-color-light);
-    opacity: 0.85;
+    gap: 0.65rem;
+    margin-top: 0.7rem;
 
-    span {
-      color: inherit;
-    }
-
-    .thought-meta-link {
-      color: inherit;
+    .thought-tag {
+      font-size: 0.78rem;
+      color: var(--global-text-color-light);
+      opacity: 0.65;
       text-decoration: none;
-
-      i {
-        color: inherit;
-      }
+      transition: color 0.15s ease, opacity 0.15s ease;
 
       &:hover {
         color: var(--global-theme-color);
+        opacity: 1;
         text-decoration: none;
       }
     }
@@ -1013,40 +1060,51 @@ html.transition *:after {
   .thought-thumb-link {
     flex: 0 0 auto;
     display: block;
+    overflow: hidden;
+    border-radius: 4px;
   }
 
   .thought-thumb {
-    width: 140px;
-    height: 96px;
+    width: 152px;
+    height: 100px;
     object-fit: cover;
-    border-radius: 6px;
-    border: 1px solid var(--global-divider-color);
     display: block;
-    transition: opacity 0.15s ease;
+    transition: transform 0.25s ease, opacity 0.25s ease;
 
     &:hover {
-      opacity: 0.9;
+      transform: scale(1.03);
+      opacity: 0.92;
     }
   }
 }
 
 @media (max-width: 575.98px) {
+  .thoughts-toolbar {
+    padding-bottom: 0.5rem;
+  }
+
+  .thought-pill {
+    margin-bottom: 0;
+  }
+
   .thought-item {
     flex-direction: column-reverse;
-    gap: 0.75rem;
+    align-items: stretch;
+    gap: 0.9rem;
+    padding: 1.5rem 0;
 
     .thought-thumb {
       width: 100%;
-      height: 160px;
+      height: 180px;
     }
   }
 }
 
 .thoughts-empty {
   color: var(--global-text-color-light);
-  font-size: 0.95rem;
-  margin: 1.5rem 0;
-  opacity: 0.8;
+  font-size: 0.92rem;
+  margin: 2rem 0;
+  opacity: 0.7;
 
   &[hidden] {
     display: none !important;
