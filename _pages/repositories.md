@@ -13,7 +13,7 @@ nav_order: 3
 {% endif %}
 
 {% if site.data.repositories.github_repos %}
-<div class="repositories-list">
+<div class="repositories-grid">
   {% for repo in site.data.repositories.github_repos %}
     {% include repository/repo.html repository=repo %}
   {% endfor %}
