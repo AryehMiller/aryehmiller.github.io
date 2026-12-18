@@ -12,29 +12,10 @@ title: thoughts
     {% endif %}
   </header>
 
-  {% assign all_categories = "" | split: "" %}
-  {% for post in site.posts %}
-    {% for cat in post.categories %}
-      {% assign cat_lower = cat | downcase %}
-      {% unless all_categories contains cat_lower %}
-        {% assign all_categories = all_categories | push: cat_lower %}
-      {% endunless %}
-    {% endfor %}
-  {% endfor %}
-  {% assign all_categories = all_categories | sort %}
-
   <div class="thoughts-toolbar">
-    {% if all_categories.size > 0 %}
-    <nav class="thoughts-filters" aria-label="Filter posts by topic">
-      <button type="button" class="thought-pill active" data-filter="all" aria-pressed="true">all</button>
-      {% for cat in all_categories %}
-      <button type="button" class="thought-pill" data-filter="{{ cat | escape }}" aria-pressed="false">{{ cat }}</button>
-      {% endfor %}
-    </nav>
-    {% endif %}
     <div class="thoughts-search-wrap">
       <i class="fas fa-search thoughts-search-icon" aria-hidden="true"></i>
-      <input type="search" class="thoughts-search" placeholder="search" aria-label="Search posts">
+      <input type="search" class="thoughts-search" placeholder="search posts..." aria-label="Search posts and article content">
     </div>
   </div>
 
@@ -42,23 +23,12 @@ title: thoughts
     {% for post in site.posts %}
 
     {% assign read_time = post.content | number_of_words | divided_by: 180 | plus: 1 %}
-    {% assign cat_list = "" %}
-    {% for cat in post.categories %}
-      {% assign cat_lower = cat | downcase %}
-      {% assign cat_list = cat_list | append: cat_lower | append: "," %}
-    {% endfor %}
+    {% assign plain_content = post.content | strip_html | normalize_whitespace %}
 
     <li class="thought-item"
-        data-categories="{{ cat_list | escape }}"
-        data-search="{{ post.title | downcase | escape }} {{ post.description | downcase | escape }} {{ post.tags | join: ' ' | downcase | escape }} {{ post.categories | join: ' ' | downcase | escape }}">
+        data-search="{{ post.title | downcase | escape }} {{ post.description | downcase | escape }} {{ post.tags | join: ' ' | downcase | escape }} {{ plain_content | downcase | escape }}">
       <div class="thought-content">
         <div class="thought-eyebrow">
-          {% if post.categories.size > 0 %}
-            {% for category in post.categories %}
-            <a class="thought-category" href="{{ category | prepend: '/blog/category/' | relative_url }}">{{ category }}</a>
-            {% endfor %}
-            <span class="thought-sep" aria-hidden="true">&middot;</span>
-          {% endif %}
           <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%b %-d, %Y' }}</time>
           <span class="thought-sep" aria-hidden="true">&middot;</span>
           <span>{{ read_time }} min read</span>
@@ -68,13 +38,6 @@ title: thoughts
         </h2>
         {% if post.description %}
         <p class="thought-description">{{ post.description }}</p>
-        {% endif %}
-        {% if post.tags.size > 0 %}
-        <div class="thought-tags">
-          {% for tag in post.tags %}
-          <a class="thought-tag" href="{{ tag | prepend: '/blog/tag/' | relative_url }}">#{{ tag }}</a>
-          {% endfor %}
-        </div>
         {% endif %}
       </div>
 

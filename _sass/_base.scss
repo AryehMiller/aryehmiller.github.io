@@ -4,8 +4,26 @@
 
 // Typography
 
+$font-helvetica-light: "Helvetica Neue", "Helvetica Light", Helvetica, Arial, sans-serif;
+
+body {
+  font-family: $font-helvetica-light;
+  font-weight: 300;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+p, h1, h2, h3, h4, h5, h6, em, div, li, span, strong, a, input, button, textarea, select, blockquote {
+  font-family: $font-helvetica-light;
+}
+
 p, h1, h2, h3, h4, h5, h6, em, div, li, span, strong {
   color: var(--global-text-color);
+  font-weight: 300;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 300;
 }
 
 hr {
@@ -65,7 +83,6 @@ blockquote {
   .address {
     margin-bottom: 5px;
     margin-top: 5px;
-    font-family: monospace;
     p {
       display: inline-block;
       margin: 0;
@@ -710,7 +727,7 @@ html.transition *:after {
     align-items: center;
     gap: 0.5rem;
     font-size: 1.02rem;
-    font-weight: 600;
+    font-weight: 300;
     color: var(--global-theme-color);
     word-break: break-word;
 
@@ -856,7 +873,7 @@ html.transition *:after {
 // Thoughts (Minimalist Editorial Feed)
 
 .thoughts-header {
-  margin-bottom: 1.75rem;
+  margin-bottom: 1.5rem;
 
   .post-description {
     margin-bottom: 0;
@@ -866,64 +883,22 @@ html.transition *:after {
 
 .thoughts-toolbar {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 0.75rem 1.5rem;
-  border-bottom: 1px solid var(--global-divider-color);
-}
-
-.thoughts-filters {
-  display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 1.35rem;
-}
-
-.thought-pill {
-  appearance: none;
-  background: transparent;
-  border: none;
-  border-bottom: 1.5px solid transparent;
-  padding: 0.3rem 0 0.6rem;
-  margin-bottom: -1px;
-  font-size: 0.88rem;
-  font-weight: 400;
-  letter-spacing: 0.02em;
-  color: var(--global-text-color-light);
-  opacity: 0.72;
-  cursor: pointer;
-  transition: color 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
-
-  &:hover {
-    color: var(--global-text-color);
-    opacity: 1;
-  }
-
-  &:focus {
-    outline: none;
-  }
-
-  &.active {
-    color: var(--global-text-color);
-    font-weight: 500;
-    opacity: 1;
-    border-bottom-color: var(--global-theme-color);
-  }
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--global-divider-color);
 }
 
 .thoughts-search-wrap {
   position: relative;
-  flex: 0 1 180px;
-  min-width: 140px;
-  padding-bottom: 0.45rem;
+  width: 100%;
+  max-width: 280px;
 
   .thoughts-search-icon {
     position: absolute;
     left: 0;
-    top: 42%;
+    top: 50%;
     transform: translateY(-50%);
-    font-size: 0.75rem;
+    font-size: 0.78rem;
     color: var(--global-text-color-light);
     opacity: 0.55;
     pointer-events: none;
@@ -931,23 +906,18 @@ html.transition *:after {
 
   .thoughts-search {
     width: 100%;
-    padding: 0.2rem 0 0.25rem 1.35rem;
-    font-size: 0.85rem;
+    padding: 0.25rem 0 0.25rem 1.45rem;
+    font-size: 0.9rem;
+    font-weight: 300;
     color: var(--global-text-color);
     background: transparent;
     border: none;
-    border-bottom: 1px solid transparent;
     outline: none;
-    transition: border-color 0.15s ease;
 
     &::placeholder {
       color: var(--global-text-color-light);
       opacity: 0.55;
       letter-spacing: 0.02em;
-    }
-
-    &:focus {
-      border-bottom-color: var(--global-theme-color);
     }
   }
 }
@@ -967,7 +937,7 @@ html.transition *:after {
   align-items: center;
   justify-content: space-between;
   gap: 2rem;
-  padding: 1.85rem 0;
+  padding: 1.75rem 0;
   border-bottom: 1px solid var(--global-divider-color);
 
   .thought-content {
@@ -980,26 +950,17 @@ html.transition *:after {
     flex-wrap: wrap;
     align-items: center;
     gap: 0.45rem;
-    margin-bottom: 0.45rem;
-    font-size: 0.72rem;
-    font-weight: 500;
+    margin-bottom: 0.4rem;
+    font-size: 0.74rem;
+    font-weight: 300;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--global-text-color-light);
-    opacity: 0.75;
+    opacity: 0.72;
 
     time,
     span {
       color: inherit;
-    }
-
-    .thought-category {
-      color: var(--global-theme-color);
-      text-decoration: none;
-
-      &:hover {
-        text-decoration: underline;
-      }
     }
 
     .thought-sep {
@@ -1008,10 +969,9 @@ html.transition *:after {
   }
 
   .thought-title {
-    margin: 0 0 0.45rem;
-    font-family: 'Roboto Slab', Georgia, serif;
-    font-size: 1.32rem;
-    font-weight: 500;
+    margin: 0 0 0.4rem;
+    font-size: 1.35rem;
+    font-weight: 300;
     letter-spacing: -0.01em;
     line-height: 1.35;
 
@@ -1033,28 +993,7 @@ html.transition *:after {
     font-weight: 300;
     line-height: 1.6;
     color: var(--global-text-color);
-    opacity: 0.82;
-  }
-
-  .thought-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.65rem;
-    margin-top: 0.7rem;
-
-    .thought-tag {
-      font-size: 0.78rem;
-      color: var(--global-text-color-light);
-      opacity: 0.65;
-      text-decoration: none;
-      transition: color 0.15s ease, opacity 0.15s ease;
-
-      &:hover {
-        color: var(--global-theme-color);
-        opacity: 1;
-        text-decoration: none;
-      }
-    }
+    opacity: 0.8;
   }
 
   .thought-thumb-link {
@@ -1079,12 +1018,8 @@ html.transition *:after {
 }
 
 @media (max-width: 575.98px) {
-  .thoughts-toolbar {
-    padding-bottom: 0.5rem;
-  }
-
-  .thought-pill {
-    margin-bottom: 0;
+  .thoughts-search-wrap {
+    max-width: 100%;
   }
 
   .thought-item {
@@ -1103,6 +1038,7 @@ html.transition *:after {
 .thoughts-empty {
   color: var(--global-text-color-light);
   font-size: 0.92rem;
+  font-weight: 300;
   margin: 2rem 0;
   opacity: 0.7;
 
