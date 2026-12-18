@@ -570,173 +570,84 @@ html.transition *:after {
 
 // Repositories
 
-.repositories-profile {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  margin: 1rem 0 2rem;
-}
-
-.repositories-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 1rem;
-  margin: 1rem 0 2rem;
-}
-
-.repo-user-card,
-.repo-card {
-  background-color: var(--global-card-bg-color);
-  border: 1px solid var(--global-divider-color);
-  border-radius: 8px;
-  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+.repo-list {
+  list-style: none;
+  margin: 0 0 2.5rem;
+  padding: 0;
+  border-top: 1px solid var(--global-divider-color);
 
   [hidden] {
     display: none !important;
   }
-
-  &:hover {
-    border-color: var(--global-theme-color);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  }
-
-  .repo-card-link {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    padding: 1.1rem 1.25rem;
-    text-decoration: none;
-    color: var(--global-text-color);
-
-    &:hover {
-      text-decoration: none;
-    }
-  }
-
-  .repo-external-icon {
-    margin-left: auto;
-    font-size: 0.8rem;
-    color: var(--global-text-color-light);
-    opacity: 0.65;
-    flex-shrink: 0;
-
-    i {
-      color: inherit;
-    }
-  }
-
-  &:hover .repo-external-icon {
-    color: var(--global-theme-color);
-    opacity: 1;
-  }
 }
 
-.repo-user-card {
-  .repo-user-header {
+.repo-row {
+  padding: 1.25rem 0;
+  border-bottom: 1px solid var(--global-divider-color);
+
+  .repo-row-top {
     display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.4rem 1.25rem;
+  }
+
+  .repo-row-title {
+    display: inline-flex;
     align-items: center;
-    gap: 1rem;
-  }
-
-  .repo-user-avatar-wrap {
-    width: 56px;
-    height: 56px;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .repo-user-fallback-icon {
-    font-size: 2.75rem;
-    color: var(--global-text-color);
-  }
-
-  .repo-user-avatar {
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 1px solid var(--global-divider-color);
-  }
-
-  .repo-user-info {
-    min-width: 0;
-  }
-
-  .repo-user-name {
+    gap: 0.45rem;
     font-size: 1.15rem;
     font-weight: 600;
     color: var(--global-text-color);
-    line-height: 1.25;
+    text-decoration: none;
+    word-break: break-word;
+
+    span {
+      color: inherit;
+    }
+
+    .repo-external-icon {
+      font-size: 0.72rem;
+      color: var(--global-text-color-light);
+      opacity: 0.55;
+      transition: opacity 0.15s ease, color 0.15s ease;
+    }
+
+    &:hover {
+      color: var(--global-theme-color);
+      text-decoration: none;
+
+      .repo-external-icon {
+        color: var(--global-theme-color);
+        opacity: 1;
+      }
+    }
   }
 
-  .repo-user-handle {
-    font-size: 0.9rem;
-    color: var(--global-text-color-light);
-    opacity: 0.8;
-  }
-
-  .repo-user-bio {
-    font-size: 0.9rem;
-    color: var(--global-text-color);
-    margin: 0.4rem 0 0;
-    line-height: 1.4;
-  }
-
-  .repo-user-stats {
-    display: flex;
+  .repo-row-stats {
+    display: inline-flex;
     flex-wrap: wrap;
-    gap: 1.25rem;
-    margin-top: 1rem;
-    padding-top: 0.85rem;
-    border-top: 1px solid var(--global-divider-color);
+    align-items: center;
+    gap: 0.9rem;
     font-size: 0.85rem;
     color: var(--global-text-color-light);
     opacity: 0.85;
   }
-}
 
-.repo-card {
-  .repo-card-header {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.5rem;
+  .repo-row-description {
+    margin: 0.45rem 0 0;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--global-text-color);
+    opacity: 0.9;
   }
 
-  .repo-card-title {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 1.02rem;
-    font-weight: 600;
-    color: var(--global-theme-color);
-    word-break: break-word;
-
-    span,
-    .repo-icon {
-      color: var(--global-theme-color);
-    }
-  }
-
-  .repo-card-description {
-    font-size: 0.88rem;
+  .repo-row-updated {
+    margin: 0.35rem 0 0;
+    font-size: 0.8rem;
     color: var(--global-text-color-light);
-    opacity: 0.85;
-    margin: 0.6rem 0 1rem;
-    flex-grow: 1;
-    line-height: 1.45;
-  }
-
-  .repo-card-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1rem;
-    font-size: 0.82rem;
-    color: var(--global-text-color-light);
-    opacity: 0.85;
+    opacity: 0.7;
   }
 }
 

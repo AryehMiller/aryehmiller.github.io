@@ -1,6 +1,8 @@
 (function () {
-  var CACHE_PREFIX = 'gh_cards_v1:';
+  var CACHE_PREFIX = 'gh_repos_v2:';
   var CACHE_TTL_MS = 15 * 60 * 1000;
+
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
   var LANGUAGE_COLORS = {
     Python: '#3572A5',
@@ -61,60 +63,25 @@
       });
   }
 
-  function populateUserCard(card, user) {
-    if (!user) return;
-
-    var nameEl = card.querySelector('[data-user-field="name"]');
-    if (nameEl && user.name) {
-      nameEl.textContent = user.name;
-    }
-
-    var bioEl = card.querySelector('[data-user-field="bio"]');
-    if (bioEl && user.bio) {
-      bioEl.textContent = user.bio;
-      bioEl.hidden = false;
-    }
-
-    var avatarEl = card.querySelector('.repo-user-avatar');
-    var fallbackIcon = card.querySelector('.repo-user-fallback-icon');
-    if (avatarEl && user.avatar_url) {
-      avatarEl.src = user.avatar_url;
-      avatarEl.onload = function () {
-        avatarEl.hidden = false;
-        if (fallbackIcon) fallbackIcon.hidden = true;
-      };
-    }
-
-    var statsEl = card.querySelector('[data-user-field="stats"]');
-    var reposEl = card.querySelector('[data-user-field="repos"]');
-    var followersEl = card.querySelector('[data-user-field="followers"]');
-    var followingEl = card.querySelector('[data-user-field="following"]');
-
-    if (reposEl && typeof user.public_repos === 'number') {
-      reposEl.textContent = String(user.public_repos);
-    }
-    if (followersEl && typeof user.followers === 'number') {
-      followersEl.textContent = String(user.followers);
-    }
-    if (followingEl && typeof user.following === 'number') {
-      followingEl.textContent = String(user.following);
-    }
-    if (statsEl) {
-      statsEl.hidden = false;
-    }
+  function formatUpdated(isoString) {
+    if (!isoString) return '';
+    var d = new Date(isoString);
+    if (isNaN(d.getTime())) return '';
+    return 'Updated ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
   }
 
-  function populateRepoCard(card, repo) {
+  function populateRepoRow(row, repo) {
     if (!repo) return;
 
-    var descEl = card.querySelector('[data-repo-field="description"]');
+    var descEl = row.querySelector('[data-repo-field="description"]');
     if (descEl && repo.description) {
       descEl.textContent = repo.description;
+      descEl.hidden = false;
     }
 
-    var langWrap = card.querySelector('[data-repo-field="language-wrap"]');
-    var langEl = card.querySelector('[data-repo-field="language"]');
-    var dotEl = card.querySelector('[data-repo-field="language-dot"]');
+    var langWrap = row.querySelector('[data-repo-field="language-wrap"]');
+    var langEl = row.querySelector('[data-repo-field="language"]');
+    var dotEl = row.querySelector('[data-repo-field="language-dot"]');
     if (langWrap && langEl && repo.language) {
       langEl.textContent = repo.language;
       if (dotEl) {
@@ -123,47 +90,54 @@
       langWrap.hidden = false;
     }
 
-    var starsEl = card.querySelector('[data-repo-field="stars"]');
+    var starsEl = row.querySelector('[data-repo-field="stars"]');
     if (starsEl && typeof repo.stargazers_count === 'number') {
       starsEl.textContent = String(repo.stargazers_count);
     }
 
-    var forksEl = card.querySelector('[data-repo-field="forks"]');
+    var forksEl = row.querySelector('[data-repo-field="forks"]');
     if (forksEl && typeof repo.forks_count === 'number') {
       forksEl.textContent = String(repo.forks_count);
     }
 
-    var metaEl = card.querySelector('[data-repo-field="meta"]');
-    if (metaEl) {
-      metaEl.hidden = false;
+    var statsEl = row.querySelector('[data-repo-field="stats"]');
+    if (statsEl) {
+      statsEl.hidden = false;
+    }
+
+    var updatedEl = row.querySelector('[data-repo-field="updated"]');
+    var updatedText = formatUpdated(repo.pushed_at || repo.updated_at);
+    if (updatedEl && updatedText) {
+      updatedEl.textContent = updatedText;
+      updatedEl.hidden = false;
     }
   }
 
   function initRepositories() {
-    var userCards = Array.prototype.slice.call(document.querySelectorAll('[data-github-user]'));
-    var repoCards = Array.prototype.slice.call(document.querySelectorAll('[data-github-repo]'));
+    var repoRows = Array.prototype.slice.call(document.querySelectorAll('[data-github-repo]'));
+    if (!repoRows.length) return;
 
-    if (!userCards.length && !repoCards.length) return;
+    var ownerCounts = {};
+    repoRows.forEach(function (row) {
+      var fullName = row.getAttribute('data-github-repo');
+      if (!fullName) return;
+      var owner = fullName.split('/')[0];
+      if (owner) {
+        var key = owner.toLowerCase();
+        ownerCounts[key] = ownerCounts[key] || { owner: owner, count: 0 };
+        ownerCounts[key].count += 1;
+      }
+    });
 
     var reposByFullName = {};
-    var userRepoPromises = [];
+    var batchPromises = [];
 
-    userCards.forEach(function (card) {
-      var username = card.getAttribute('data-github-user');
-      if (!username) return;
-
-      fetchJSON(
-        'https://api.github.com/users/' + encodeURIComponent(username),
-        'user:' + username.toLowerCase()
-      )
-        .then(function (user) {
-          populateUserCard(card, user);
-        })
-        .catch(function () {});
-
+    Object.keys(ownerCounts).forEach(function (key) {
+      if (ownerCounts[key].count < 2) return;
+      var owner = ownerCounts[key].owner;
       var p = fetchJSON(
-        'https://api.github.com/users/' + encodeURIComponent(username) + '/repos?per_page=100',
-        'user_repos:' + username.toLowerCase()
+        'https://api.github.com/users/' + encodeURIComponent(owner) + '/repos?per_page=100',
+        'user_repos:' + key
       )
         .then(function (repos) {
           if (Array.isArray(repos)) {
@@ -175,18 +149,17 @@
           }
         })
         .catch(function () {});
-
-      userRepoPromises.push(p);
+      batchPromises.push(p);
     });
 
-    Promise.all(userRepoPromises).then(function () {
-      repoCards.forEach(function (card) {
-        var fullName = card.getAttribute('data-github-repo');
+    Promise.all(batchPromises).then(function () {
+      repoRows.forEach(function (row) {
+        var fullName = row.getAttribute('data-github-repo');
         if (!fullName) return;
 
         var key = fullName.toLowerCase();
         if (reposByFullName[key]) {
-          populateRepoCard(card, reposByFullName[key]);
+          populateRepoRow(row, reposByFullName[key]);
           return;
         }
 
@@ -198,7 +171,7 @@
           'repo:' + key
         )
           .then(function (repo) {
-            populateRepoCard(card, repo);
+            populateRepoRow(row, repo);
           })
           .catch(function () {});
       });
